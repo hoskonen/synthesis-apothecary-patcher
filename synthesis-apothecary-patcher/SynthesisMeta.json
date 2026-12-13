@@ -1,0 +1,5 @@
+{
+  "Nickname": "Apothecary Conversion Patcher",
+  "Visibility": "Visible",
+  "OneLineDescription": "Converts other mods' ingredients, potions and poisons to Apothecary's per-second restore/damage effects and level-based paralysis."
+}
