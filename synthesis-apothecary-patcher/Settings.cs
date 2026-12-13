@@ -16,8 +16,12 @@ public sealed class Settings
     public bool IngredientOtherEffects { get; set; }
 
     [SynthesisSettingName("Convert Potions and Poisons")]
-    [SynthesisTooltip("Instant Restore/Damage Health, Magicka and Stamina become per-second effects on Apothecary's ladder; duration-only Paralysis gets a level. Food is never touched.")]
+    [SynthesisTooltip("Instant Restore/Damage Health, Magicka and Stamina become per-second effects on Apothecary's ladder; duration-only Paralysis gets a level.")]
     public bool ConvertPotions { get; set; } = true;
+
+    [SynthesisSettingName("Convert Food")]
+    [SynthesisTooltip("Apply the potion rules to food too. Only food that uses alchemy effects changes (instant Restore Stamina drinks and the like); the Food* and Survival effects are not Apothecary's and stay as they are.")]
+    public bool ConvertFood { get; set; } = true;
 
     [SynthesisSettingName("Skip Unnamed Potions")]
     [SynthesisTooltip("Potions without a name are usually script helpers (markers, dummies), not items the player drinks.")]

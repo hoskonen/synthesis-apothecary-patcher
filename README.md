@@ -23,8 +23,13 @@ them follow Apothecary's rules.
 ## Usage
 
 1. Run Synthesis from your mod manager, so it sees the full load order.
-2. Turn on _Dry Run_ the first time. The log lists every planned change, every skipped record and every reused effect
-   that it reports.
+2. Turn on _Dry Run_ the first time. The Synthesis console shows the patcher's lines, each starting with
+   `[Apothecary]`:
+   - first, the settings in use;
+   - then one line per changed effect (`POTION Skooma [Skyrim.esm]: Restore Stamina 25/0s -> 5/10s`);
+   - a `note` line per reused effect it left alone;
+   - a `skip` line per record it skipped on purpose;
+   - last, a summary.
 3. Turn off _Dry Run_ and run again. The changes go into the Synthesis group's output plugin (normally
    `Synthesis.esp`). That plugin must load after Apothecary and after the mods it patches. Synthesis output normally goes
    at the end of the load order.
@@ -67,7 +72,7 @@ The rules come from comparing Apothecary's 115 INGR and 271 ALCH overrides with 
 
 ## What the patcher changes
 
-|                                            | Ingredients                                | Potions and poisons                          |
+|                                            | Ingredients                                | Potions, poisons and food                    |
 | ------------------------------------------ | ------------------------------------------ | -------------------------------------------- |
 | Restore Health/Magicka/Stamina             | Apothecary's value (0.96/s, 10 s)          | Instant → per second for 10 s, on the ladder |
 | Damage Health/Magicka/Stamina              | Apothecary's value                         | Instant → poison over 10 s, on the ladder    |
@@ -77,8 +82,11 @@ The rules come from comparing Apothecary's 115 INGR and 271 ALCH overrides with 
 
 - **Small values:** a potion value below 1/s keeps its total and gets a shorter duration. For example, Damage Stamina 5
   becomes 1/s for 3 s, because the game shows magnitudes rounded to whole numbers.
+- **Food:** food gets the same rules as potions (setting _Convert Food_, on). Apothecary changes no food effects:
+  FoodRestoreHealth/Stamina, FoodDamageStaminaRate and the Survival hunger effects are separate effects that it leaves
+  vanilla. So only the few foods and drinks that use alchemy effects change, such as instant Restore Stamina drinks.
+  Food with reused effects (for example Aged Flin's Command 40) is noted in the log.
 - **Never touched:**
-  - food (the Food Item flag);
   - deleted records;
   - unnamed potions (script helpers; this is a setting);
   - plugins in _Excluded Mods_;
@@ -92,6 +100,7 @@ The rules come from comparing Apothecary's 115 INGR and 271 ALCH overrides with 
 - Convert Ingredients (on)
 - Ingredients: Other Effects Too (off)
 - Convert Potions and Poisons (on)
+- Convert Food (on; works only while Convert Potions and Poisons is on)
 - Skip Unnamed Potions (on)
 - Excluded Mods
 - Dry Run (off)

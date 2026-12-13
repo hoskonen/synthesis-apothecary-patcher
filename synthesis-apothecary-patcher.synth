@@ -1,0 +1,6 @@
+{
+  "AddGitPatcher": {
+    "Url": "https://github.com/hoskonen/synthesis-apothecary-patcher",
+    "SelectedProject": "synthesis-apothecary-patcher/synthesis-apothecary-patcher.csproj"
+  }
+}

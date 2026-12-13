@@ -55,7 +55,7 @@ public sealed class PatcherTests
         var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
         var food = Potion(0x801, Ingestible.Flag.FoodItem, Eff(RestoreHealth, 5, 0));
         var apoEdited = Potion(0x802, 0, Eff(RestoreHealth, 25, 0));
-        var sum = Run(patch, new Settings(), new HashSet<FormKey> { apoEdited.FormKey }, food, apoEdited);
+        var sum = Run(patch, new Settings { ConvertFood = false }, new HashSet<FormKey> { apoEdited.FormKey }, food, apoEdited);
         Assert.AreEqual(1, sum.SkippedFood);
         Assert.AreEqual(1, sum.SkippedApothecary);
         Assert.AreEqual(1, sum.SkippedApothecaryLoses);
@@ -64,6 +64,15 @@ public sealed class PatcherTests
         var dry = Run(patch, new Settings { DryRun = true }, null, Potion(0x803, 0, Eff(RestoreHealth, 25, 0)));
         Assert.AreEqual(1, dry.PotionsChanged);
         Assert.AreEqual(0, patch.Ingestibles.Count);
+    }
+
+    [TestMethod]
+    public void ConvertsFoodByDefault()
+    {
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        var sum = Run(patch, new Settings(), null, Potion(0x805, Ingestible.Flag.FoodItem, Eff(RestoreHealth, 25, 0)));
+        Assert.AreEqual(1, sum.FoodChanged);
+        Assert.AreEqual(5f, patch.Ingestibles.Single().Effects[0].Data!.Magnitude);
     }
 
     [TestMethod]

@@ -31,8 +31,19 @@ public static class Program
         var potions = state.LoadOrder.PriorityOrder.Ingestible().WinningContextOverrides()
             .Select(c => new Winner<IIngestibleGetter>(c.Record, c.ModKey));
 
-        Patcher.Run(ingredients, potions, apothecaryRecords, state.PatchMod, _settings.Value, Console.Out);
+        var settings = _settings.Value;
+        Console.WriteLine($"[Apothecary] {apothecaryRecords.Count} INGR/ALCH records in Apothecary.esp are skipped. " +
+            $"Ingredients {On(settings.ConvertIngredients)} (other effects {On(settings.IngredientOtherEffects)}), " +
+            $"potions {On(settings.ConvertPotions)}, food {On(settings.ConvertFood)}, dry run {On(settings.DryRun)}.");
+
+        // Lines written to Console.Out while the load order is being read went missing in the Synthesis
+        // console (seen 2026-12-13), so the log is collected first and printed afterwards.
+        var log = new StringWriter();
+        Patcher.Run(ingredients, potions, apothecaryRecords, state.PatchMod, settings, log);
+        foreach (var line in log.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+            Console.WriteLine($"[Apothecary] {line.TrimStart()}");
         state.PatchMod.ModHeader.Author = "hoskope";
-        Console.Out.Flush();
     }
+
+    private static string On(bool b) => b ? "on" : "off";
 }

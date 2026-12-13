@@ -12,14 +12,15 @@ public readonly record struct Winner<T>(T Record, ModKey WinningMod);
 public sealed class Summary
 {
     public int IngredientsInspected, PotionsInspected;
-    public int IngredientsChanged, PotionsChanged, EffectsChanged;
+    public int IngredientsChanged, PotionsChanged, FoodChanged, EffectsChanged;
     public int SkippedApothecary, SkippedApothecaryLoses, SkippedFood, SkippedUnnamed, SkippedExcluded;
     public int Reported;
     public bool DryRun;
 
     public override string ToString() =>
         $"Apothecary patcher{(DryRun ? " (dry run, nothing written)" : "")}: " +
-        $"ingredients {IngredientsChanged}/{IngredientsInspected} changed, potions {PotionsChanged}/{PotionsInspected} changed, " +
+        $"ingredients {IngredientsChanged}/{IngredientsInspected} changed, potions/poisons/food {PotionsChanged}/{PotionsInspected} changed " +
+        $"(of which food {FoodChanged}), " +
         $"{EffectsChanged} effects. Skipped: Apothecary's records {SkippedApothecary} " +
         $"(of which Apothecary loses {SkippedApothecaryLoses}), food {SkippedFood}, unnamed {SkippedUnnamed}, " +
         $"excluded {SkippedExcluded}. Reported, not changed: {Reported} effects.";
@@ -60,8 +61,9 @@ public static class Patcher
             {
                 if (rec.IsDeleted) continue;
                 sum.PotionsInspected++;
-                if (rec.Flags.HasFlag(Ingestible.Flag.FoodItem)) { sum.SkippedFood++; continue; }
-                var kind = rec.Flags.HasFlag(Ingestible.Flag.Poison) ? "POISON" : "POTION";
+                var food = rec.Flags.HasFlag(Ingestible.Flag.FoodItem);
+                if (food && !s.ConvertFood) { sum.SkippedFood++; continue; }
+                var kind = food ? "FOOD" : rec.Flags.HasFlag(Ingestible.Flag.Poison) ? "POISON" : "POTION";
                 if (Skip(rec, winner, apothecaryRecords, excluded, sum, log, s, kind)) continue;
                 var plans = PlanEffects(rec.Effects, Converter.Potion);
                 if (plans.Count > 0 && s.SkipUnnamedPotions && string.IsNullOrWhiteSpace(rec.Name?.String))
@@ -73,6 +75,7 @@ public static class Patcher
                 if (Apply(plans, kind, rec, winner, sum, log, s))
                 {
                     sum.PotionsChanged++;
+                    if (food) sum.FoodChanged++;
                     if (!s.DryRun) Write(patch.Ingestibles.GetOrAddAsOverride(rec).Effects, plans);
                 }
             }
